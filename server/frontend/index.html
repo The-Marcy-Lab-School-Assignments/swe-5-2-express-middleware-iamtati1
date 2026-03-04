@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quote Gallery</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .quote {
+            background: white;
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .author {
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        .topic {
+            font-style: italic;
+            color: #555;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Quote Gallery</h1>
+    <div id="gallery">Loading quotes...</div>
+
+    <script>
+        async function loadQuotes() {
+            try {
+                const res = await fetch('/api/quotes');
+                const quotes = await res.json();
+
+                const gallery = document.getElementById('gallery');
+                gallery.innerHTML = '';
+
+                quotes.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = 'quote';
+                    div.innerHTML = `
+            <div class="text">"${q.text}"</div>
+            <div class="author">- ${q.author}</div>
+            <div class="topic">Topic: ${q.topic}</div>
+          `;
+                    gallery.appendChild(div);
+                });
+            } catch (err) {
+                document.getElementById('gallery').innerText = 'Failed to load quotes.';
+                console.error(err);
+            }
+        }
+
+        loadQuotes();
+    </script>
+</body>
+
+</html>
