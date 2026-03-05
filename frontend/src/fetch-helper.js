@@ -5,13 +5,32 @@ export const getQuotes = async (topic = '') => {
   if (topic) {
     url = `/api/quotes?topic=${topic}`;
   }
-  const response = await fetch(url);
-  return response.json();
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    // Safely return payload if it exists, otherwise empty array
+    if (data && data.payload) {
+      return data.payload;
+    } else {
+      console.error("No payload received from server:", data);
+      return []; // fallback so gallery still works
+    }
+  } catch (error) {
+    console.error("Error fetching quotes:", error);
+    return []; // fallback
+  }
 };
 
 // Returns a single quote object by id.
-// Demonstrates route parameters: /api/quotes/3
 export const getQuote = async (id) => {
-  const response = await fetch(`/api/quotes/${id}`);
-  return response.json();
+  try {
+    const response = await fetch(`/api/quotes/${id}`);
+    const data = await response.json();
+    return data || {}; // return empty object if something goes wrong
+  } catch (error) {
+    console.error("Error fetching single quote:", error);
+    return {}; // fallback
+  }
 };
